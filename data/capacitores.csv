@@ -1,0 +1,19 @@
+part,fabricante,tecnologia,c_uF,v_nom_V,fator_c_efetiva,esr_mohm,irms_A,comp_mm,larg_mm,alt_mm,massa_g,fonte,obs
+C5750X7S2A106M230KB,TDK,MLCC X7S,10,100,0.60,4,5.0,5.7,5.0,2.3,0.38,catalogo TDK serie C,ESR/irms/fator DC-bias tipicos (nao lidos); massa = volume x 5.8 g/cm3
+C3225X7S2A475M200AB,TDK,MLCC X7S,4.7,100,0.50,5,4.0,3.2,2.5,2.0,0.093,catalogo TDK serie C,ESR/irms/fator DC-bias tipicos; massa estimada
+GRM32ER72A225KA35,Murata,MLCC X7R,2.2,100,0.70,6,3.5,3.2,2.5,2.5,0.116,catalogo Murata GRM,ESR/irms/fator DC-bias tipicos; massa estimada
+GRM32ER71H106KA12,Murata,MLCC X7R,10,50,0.60,4,4.0,3.2,2.5,2.5,0.116,catalogo Murata GRM,ESR/irms/fator DC-bias tipicos; massa estimada
+C3216X7R1E106K160AB,TDK,MLCC X7R,10,25,0.50,5,3.0,3.2,1.6,1.6,0.048,catalogo TDK serie C,ESR/irms/fator DC-bias tipicos; massa estimada
+GRM32ER61E226KE15,Murata,MLCC X5R,22,25,0.50,4,4.0,3.2,2.5,2.5,0.116,catalogo Murata GRM,ESR/irms/fator DC-bias tipicos; massa estimada
+TPSD107K016R0060,Kyocera AVX,Tantalo MnO2,100,16,1.0,60,1.423,7.3,4.3,2.9,0.40,TPS.pdf,irms a 85C; massa = volume x 4.4 g/cm3 (estimada)
+TPSV227K016R0050,Kyocera AVX,Tantalo MnO2,220,16,1.0,50,2.012,7.3,6.1,3.55,0.70,TPS.pdf,irms a 85C; massa estimada
+TPSD476K020R0075,Kyocera AVX,Tantalo MnO2,47,20,1.0,75,1.273,7.3,4.3,2.9,0.40,TPS.pdf,irms a 85C; massa estimada
+TPSV107K020R0060,Kyocera AVX,Tantalo MnO2,100,20,1.0,60,1.837,7.3,6.1,3.55,0.70,TPS.pdf,irms a 85C; massa estimada
+TPSV686K025R0080,Kyocera AVX,Tantalo MnO2,68,25,1.0,80,1.591,7.3,6.1,3.55,0.70,TPS.pdf,irms a 85C; massa estimada
+TPSE107K025R0150,Kyocera AVX,Tantalo MnO2,100,25,1.0,150,0.944,7.3,4.3,4.1,0.57,TPS.pdf,irms a 85C; massa estimada
+TPSE226K035R0200,Kyocera AVX,Tantalo MnO2,22,35,1.0,200,0.817,7.3,4.3,4.1,0.57,TPS.pdf,irms a 85C; massa estimada
+TPSD336K035R0300,Kyocera AVX,Tantalo MnO2,33,35,1.0,300,0.636,7.3,4.3,2.9,0.40,TPS.pdf,irms a 85C; massa estimada
+T55D157M016C0015,Vishay,Tantalo polimero,150,16,1.0,15,3.87,7.3,4.3,2.8,0.35,vishay t55.pdf,massa = volume x 4.0 g/cm3 (estimada)
+T55V476M016C0045,Vishay,Tantalo polimero,47,16,1.0,45,2.03,7.3,4.3,1.9,0.24,vishay t55.pdf,massa estimada
+T55D107M020C0055,Vishay,Tantalo polimero,100,20,1.0,55,2.39,7.3,4.3,2.8,0.35,vishay t55.pdf,massa estimada
+T55V336M020C0040,Vishay,Tantalo polimero,33,20,1.0,40,2.16,7.3,4.3,1.9,0.24,vishay t55.pdf,massa estimada

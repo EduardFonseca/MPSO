@@ -1,0 +1,7 @@
+part,fabricante,tecnologia,rad_hard,vrrm_V,if_A,vf0_V,rd_mohm,qc_nC,vref_qc_V,rth_jc_KW,tj_max_C,massa_g,volume_mm3,encapsulamento,fonte,obs
+MBRS3100T3,onsemi,Schottky Si,0,100,3,0.54,26.7,1.5,5,11,150,0.217,96.6,SMC,mbrs3100t3-d.pdf,Vf a 125C (0.62V@3A; 0.70V@6A); Rth juncao-terminal; qc estimado (Cj~150pF)
+MBRB20100CT (por perna),onsemi,Schottky Si,0,100,10,0.65,10,5,5,2.0,150,0.70,202,D2PAK (metade),mbrb20100ct-d.pdf,Vf a 125C (0.75V@10A; 0.85V@20A); qc estimado igual ao MBRB20200CT
+MBRB20200CT (por perna),onsemi,Schottky Si,0,200,10,0.70,10,5,5,2.0,150,0.85,202,D2PAK (metade),mbrb20200ct-d.pdf,Vf a 125C (0.80V@10A; 0.90V@20A); qc = 2*500pF*5V
+35CLQ045 (por perna),Infineon HiRel,Schottky Si,1,45,17.5,0.47,8,14,5,1.4,150,1.3,300,SMD-1 (metade),infineon-35clq045-datasheet-en.pdf,hermetico; Vf a 125C (0.63V@20A; 0.75V@35A); qc = 2*1400pF*5V; volume aproximado
+16CYQ100C (por perna),Infineon HiRel,Schottky Si,1,100,8,0.53,20,4.3,5,2.0,150,2.15,440,TO-257AA (metade),infineon-16cyq100c-datasheet-en.pdf,hermetico; Vf a 125C (0.69V@8A; 0.85V@16A); qc = 2*430pF*5V; volume aproximado
+C3D10065A,Wolfspeed,Schottky SiC,0,650,10,0.85,98,33,400,1.1,175,1.9,675,TO-220-2,C3D10065A.pdf,Vf interpolado para 125C (1.5V@25C; 2.0V@175C a 10A) com vf0 assumido; massa tipica

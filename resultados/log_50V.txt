@@ -1,0 +1,10 @@
+satelite_28V_50V_150W: Vin 22.0-38.0 V, Vout 50.0 V, Pout 150.0 W
+MOPSO: 200 particulas x 500 iteracoes x 3 execucoes, semente 1
+  buck            ignorada: buck exige Vout < Vin_min
+  boost           100 projetos | massa    16.9-  117.0 g | volume    9.9-  58.0 cm3 | rendimento 98.56-99.33 % | 21.9 s
+  buck_boost      100 projetos | massa    24.8-  189.6 g | volume   12.1-  89.2 cm3 | rendimento 96.69-98.56 % | 20.3 s
+  flyback         100 projetos | massa    33.2-  169.4 g | volume   15.0-  89.8 cm3 | rendimento 94.60-96.20 % | 21.8 s
+  forward         100 projetos | massa    44.4-  464.3 g | volume   22.8- 307.9 cm3 | rendimento 95.02-97.40 % | 28.0 s
+  push_pull       100 projetos | massa    40.3-  386.7 g | volume   21.7- 258.7 cm3 | rendimento 95.73-97.93 % | 24.1 s
+  ponte_completa  100 projetos | massa    37.4-  214.5 g | volume   20.7- 114.6 cm3 | rendimento 96.64-98.10 % | 24.4 s
+Resultados em /Users/eduardofonseca/Documents/teste_mpso/resultados/satelite_28V_50V_150W  (objetivos: massa_g, volume_cm3, perdas_pct)

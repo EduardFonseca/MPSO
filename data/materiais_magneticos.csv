@@ -1,0 +1,12 @@
+material,f_min_Hz,f_max_Hz,cm,x,y,ct2,ct1,ct0,bsat_100C_T,mu_i,densidade_kgm3,fonte
+3C90,20000,200000,3.2e-3,1.46,2.75,1.65e-4,3.1e-2,2.45,0.38,2300,4800,Ferroxcube - Design of Planar Power Transformers (Tabela 1) + MDS 3C90
+3C94,20000,200000,2.37e-3,1.46,2.75,1.65e-4,3.1e-2,2.45,0.38,2300,4800,Ferroxcube - Design of Planar Power Transformers (Tabela 1) + MDS 3C94
+3C94,200000,400000,2.0e-9,2.6,2.75,1.65e-4,3.1e-2,2.45,0.38,2300,4800,Ferroxcube - Design of Planar Power Transformers (Tabela 1) + MDS 3C94
+3F3,100000,300000,0.25e-3,1.63,2.45,0.79e-4,1.05e-2,1.26,0.37,2000,4750,Ferroxcube - Design of Planar Power Transformers (Tabela 1) + MDS 3F3
+3F3,300000,500000,2.0e-5,1.8,2.5,0.77e-4,1.05e-2,1.28,0.37,2000,4750,Ferroxcube - Design of Planar Power Transformers (Tabela 1) + MDS 3F3
+3F3,500000,1000000,3.6e-9,2.4,2.25,0.67e-4,0.81e-2,1.14,0.37,2000,4750,Ferroxcube - Design of Planar Power Transformers (Tabela 1) + MDS 3F3
+3F36,100000,500000,6.83e-3,1.4390,3.2672,8.395e-5,1.078e-2,1.233,0.42,1600,4750,Ferroxcube - brochura 3F36 (2022) + MDS 3F36
+3F36,500000,800000,1.12e-7,2.1952,2.7199,8.926e-5,1.172e-2,1.282,0.42,1600,4750,Ferroxcube - brochura 3F36 (2022) + MDS 3F36
+3F36,800000,1200000,2.24e-10,2.6105,2.4977,6.119e-5,6.142e-3,1.011,0.42,1600,4750,Ferroxcube - brochura 3F36 (2022) + MDS 3F36
+3F4,500000,1000000,12e-4,1.75,2.9,0.95e-4,1.1e-2,1.15,0.35,900,4700,Ferroxcube - Design of Planar Power Transformers (Tabela 1) + MDS 3F4
+3F4,1000000,3000000,1.1e-11,2.8,2.4,0.34e-4,0.01e-2,0.67,0.35,900,4700,Ferroxcube - Design of Planar Power Transformers (Tabela 1) + MDS 3F4
