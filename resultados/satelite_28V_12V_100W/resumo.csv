@@ -1,7 +1,2 @@
 topologia,projetos,massa_min_g,volume_min_cm3,perdas_min_pct,rendimento_max_pct,avaliacoes
-buck,100,17.599,10.177,1.155,98.845,300600
-buck_boost,100,21.875,11.361,1.688,98.312,300600
-flyback,100,26.905,13.09,3.993,96.007,300600
-forward,100,34.798,20.009,2.223,97.777,300600
-push_pull,100,30.93,18.882,1.858,98.142,300600
-ponte_completa,100,29.915,18.564,1.724,98.276,300600
+sepic_isolado,100,36.921,21.41,4.78,95.22,300600

@@ -20,8 +20,9 @@ AZUL = "#2a78d6"
 # rampa sequencial de um unico matiz (claro -> escuro) para a 3a grandeza
 RAMPA = LinearSegmentedColormap.from_list("azul", ["#86b6ef", "#3987e5", "#1c5cab", "#0d366b"])
 
+# DejaVu Sans vem junto com o matplotlib: mesma fonte em qualquer maquina, sem avisos
 plt.rcParams.update({
-    "font.family": ["Helvetica Neue", "Arial", "DejaVu Sans"],
+    "font.family": "DejaVu Sans",
     "font.size": 9,
     "figure.facecolor": SUPERFICIE, "axes.facecolor": SUPERFICIE, "savefig.facecolor": SUPERFICIE,
     "axes.edgecolor": EIXO, "axes.linewidth": 0.8,

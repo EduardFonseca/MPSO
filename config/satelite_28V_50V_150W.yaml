@@ -47,6 +47,7 @@ projeto:
     fluxo_max_W_cm2: 0.3
     espessura_mm: 2.0
     densidade_g_cm3: 2.7
+  ondulacao_c_acoplamento_pct: 5.0
 
 limites_variaveis:
   ondulacao_corrente: [0.10, 1.00]    # delta_I / I medio no indutor (Vin nominal)

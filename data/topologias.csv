@@ -6,3 +6,4 @@ flyback,Flyback,1,1,1,1,indutor acoplado,D/(n(1-D)),Isolado com armazenamento de
 forward,Forward,1,1,1,2,transformador + indutor,D/n,Isolado derivado do buck com enrolamento de desmagnetizacao 1:1
 push_pull,PushPull,1,1,2,2,transformador + indutor,2D/n,Isolado com primario e secundario em tomada central
 ponte_completa,PonteCompleta,1,1,4,2,transformador + indutor,2D/n,Ponte completa PWM com retificador em tomada central
+sepic_isolado,SepicIsolado,1,1,1,1,indutor + indutor acoplado,D/(n(1-D)),Isolado com corrente de entrada continua e capacitor serie

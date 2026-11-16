@@ -5,10 +5,23 @@ topologia, a frente de Pareto massa × volume × rendimento de um conversor CC-C
 A explicação completa (formulação, modelos, limitações) está em
 `Explicacao_MPSO.pdf`.
 
+## Instalação
+
+Crie o ambiente virtual na própria máquina (não copie a pasta `.venv` de outro
+computador: ela guarda caminhos absolutos e binários do sistema em que foi criada).
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Se algum pacote não tiver versão para o seu Python, use o Python 3.13
+(ex.: `mise use python@3.13` ou `pyenv`) e recrie o `.venv`.
+
 ## Como usar
 
 ```bash
-cd ~/Documents/teste_mpso
 source .venv/bin/activate
 
 python main.py --config config/satelite_28V_12V_100W.yaml      # todas as topologias

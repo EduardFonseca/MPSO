@@ -91,6 +91,10 @@ class PontoOperacao:
     perdas_extra: float = 0.0   # ex.: energia de dispersao dissipada no grampeador
     sobretensao: bool = False   # True: aplica o fator de sobretensao as chaves
 
+    # ADICAO DO SEPIC ISOLADO
+    transformador: Transformador = None
+    c_acoplamento: BancoCapacitores = None   # capacitor serie (SEPIC)
+    perdas_extra: float = 0.0
 
 def _trap_rms(i_cc, di_pp, d):
     """Valor eficaz de um pulso trapezoidal de largura d (fracao do periodo)."""
@@ -101,8 +105,12 @@ class Topologia:
     nome = ""
     isolado = False
     tem_trafo = False        # transformador separado do indutor
+    # ADICAO DO SEPIC ISOLADO
+    dois_nucleos = False     # indutor e indutor acoplado em nucleos distintos (SEPIC)
+    
     d_max = 0.90             # limite de projeto (restricao)
     d_fisico = 0.98          # acima disto as equacoes deixam de valer
+    
 
     def viavel(self, esp):
         """(True, '') se a topologia atende a especificacao em toda a faixa de Vin."""
@@ -353,5 +361,56 @@ class PonteCompleta(_DuploPulso):
             c_entrada=c_ent, c_saida=c_sai,
         )
 
+# ADICAO DO SEPIC ISOLADO
+class SepicIsolado(Topologia):
+    """SEPIC isolado: indutor de entrada L1, capacitor serie C1 e indutor acoplado (Lm)."""
+    nome = "sepic_isolado"
+    isolado = True
+    dois_nucleos = True
+    d_max = 0.90
 
-TOPOLOGIAS = {cls.nome: cls for cls in (Buck, Boost, BuckBoost, Flyback, Forward, PushPull, PonteCompleta)}
+    def razao_ciclica(self, vin, vo, n):
+        return n * vo / (vin + n * vo)
+
+    def indutancia(self, esp, f, r, n):
+        """L1 para a ondulacao r da corrente de entrada em Vin nominal."""
+        vin = esp["vin_nom"]
+        d = self.razao_ciclica(vin, esp["vout"], n)
+        return vin * d / (r * (esp["pout"] / vin) * f)
+
+    def ponto(self, esp, vin, f, L, n, cfg):
+        vo, io = esp["vout"], esp["pout"] / esp["vout"]
+        d = self.razao_ciclica(vin, vo, n)
+        # Lm com a mesma ondulacao relativa de L1 em Vin nominal: Lm/L1 = I_L1/I_Lm = n*Vo/Vin_nom
+        lm = L * n * vo / esp["vin_nom"]
+        i1 = esp["pout"] / vin                # corrente media de L1 (entrada)
+        im = io / n                           # corrente de magnetizacao media (primario)
+        di1 = vin * d / (L * f)
+        dim = vin * d / (lm * f)              # C1 fica carregado com Vin
+        i_soma, di_soma = i1 + im, di1 + dim  # chave (D*T) e secundario refletido ((1-D)*T)
+        i_pico = i_soma + di_soma / 2
+        i_ch = _trap_rms(i_soma, di_soma, d)
+        i_sec = n * _trap_rms(i_soma, di_soma, 1 - d)
+        # C1 (e o primario): -I_Lm durante D*T, +I_L1 durante (1-D)*T
+        i_c1 = math.sqrt(d * (im ** 2 + dim ** 2 / 12) + (1 - d) * (i1 ** 2 + di1 ** 2 / 12))
+        dv_c1 = cfg.get("ondulacao_c_acoplamento_pct", 5.0) / 100 * vin
+        l_disp = cfg["indutancia_dispersao_pct"] / 100 * lm
+        return PontoOperacao(
+            d=d,
+            indutor=Indutor(L, i1, di1, f),
+            acoplado=Acoplado(lm, im + dim / 2, dim, f, [(1.0, i_c1), (1 / n, i_sec)]),
+            chaves=[Chaves(1, vin + n * vo, i_ch, i_soma - di_soma / 2, i_pico)],
+            retificadores=[Retificadores(1, vo + vin / n, io, i_sec)],
+            # corrente de entrada continua, como no boost
+            c_entrada=BancoCapacitores(vin, di1 / math.sqrt(12), di1 / (8 * f * esp["dv_in"](vin)),
+                                       di1, esp["dv_in"](vin)),
+            c_saida=BancoCapacitores(vo, math.sqrt(max(i_sec ** 2 - io ** 2, 0)),
+                                     io * d / (f * esp["dv_out"]), n * i_pico, esp["dv_out"]),
+            c_acoplamento=BancoCapacitores(vin, i_c1, im * d / (f * dv_c1), i_pico, dv_c1),
+            perdas_extra=0.5 * l_disp * i_pico ** 2 * f,
+            sobretensao=True,
+        )
+
+
+
+TOPOLOGIAS = {cls.nome: cls for cls in (Buck, Boost, BuckBoost, Flyback, Forward, PushPull, PonteCompleta, SepicIsolado)}

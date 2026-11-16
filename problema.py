@@ -44,6 +44,7 @@ class ProblemaConversor:
             self.variaveis.append(("log10_n", math.log10(n_lo), math.log10(n_hi)))
         if self.top.tem_trafo:
             self.variaveis.append(("b_trafo", *lim["b_trafo_T"]))
+        if self.top.tem_trafo or self.top.dois_nucleos: # ADICAO SEPIC ISOLADO
             self.variaveis.append(("i_nucleo_T", 0, len(catalogo.nucleos)))
         self.nomes = [v[0] for v in self.variaveis]
         self.lim_inf = np.array([v[1] for v in self.variaveis], dtype=float)
@@ -72,6 +73,7 @@ class ProblemaConversor:
         }
         if self.top.tem_trafo:
             d["b_trafo"] = v["b_trafo"]
+        if 'i_nucleo_T' in v:
             d["nucleo_T"] = self._item(self.cat.nucleos, v["i_nucleo_T"])
         return d
 
@@ -104,7 +106,8 @@ class ProblemaConversor:
                 p["nucleo_L"], p["material"], [q.indutor for q in pontos], p["J"], t_base, cfg, der)
         if pontos[0].acoplado is not None:
             mags["acoplado"] = magneticos.projetar_acoplado(
-                p["nucleo_L"], p["material"], [q.acoplado for q in pontos], p["J"], t_base, cfg, der)
+                # p["nucleo_L"], p["material"], [q.acoplado for q in pontos], p["J"], t_base, cfg, der)
+                p.get("nucleo_T", p["nucleo_L"]), p["material"], [q.acoplado for q in pontos], p["J"], t_base, cfg, der)
         if pontos[0].transformador is not None:
             mags["transformador"] = magneticos.projetar_transformador(
                 p["nucleo_T"], p["material"], [q.transformador for q in pontos], p["b_trafo"],
@@ -144,6 +147,9 @@ class ProblemaConversor:
             "c_entrada": selecionar_banco(self.cat.capacitores, [q.c_entrada for q in pontos], der),
             "c_saida": selecionar_banco(self.cat.capacitores, [q.c_saida for q in pontos], der),
         }
+        if pontos[0].c_acoplamento is not None:
+            bancos["c_acoplamento"] = selecionar_banco(
+                self.cat.capacitores, [q.c_acoplamento for q in pontos], der)
         for nome, banco in bancos.items():
             g[f"{nome}_disponivel"] = -1.0 if banco is not None else 1.0
 
