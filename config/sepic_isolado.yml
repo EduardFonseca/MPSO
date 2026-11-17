@@ -1,69 +1,70 @@
-nome: sepic_isolado
+nome: sepic_isolado             # nome do caso; define a pasta de saida resultados/<nome>
 
 especificacao:
-  vin_min: 31.4            # V
-  vin_nom: 50.0            # V
-  vin_max: 58.1            # V
-  vout: 28.0               # V
-  pout: 700.0              # W (carga nominal)
-  ondulacao_vout_pct: 1.0  # ondulacao pico a pico admitida em Vout [% de Vout]
-  ondulacao_vin_pct: 1.0   # ondulacao pico a pico admitida em Vin [% de Vin]
-  fsw_min: 50000           # Hz
-  fsw_max: 500000          # Hz
-  temp_base_C: 60.0        # temperatura da placa-base (caso quente)
+  vin_min: 31.4            # V  - tensao minima de entrada (ponto de operacao avaliado)
+  vin_nom: 50.0            # V  - tensao nominal: dimensiona L1 e da o rendimento reportado
+  vin_max: 58.1            # V  - tensao maxima: pior caso de tensao em chave, C_entrada e C1
+  vout: 28.0               # V  - tensao de saida regulada
+  pout: 700.0              # W (carga nominal) - potencia de saida; Io = pout/vout
+  ondulacao_vout_pct: 1.0  # ondulacao pico a pico admitida em Vout [% de Vout] -> dimensiona C_saida
+  ondulacao_vin_pct: 1.0   # ondulacao pico a pico admitida em Vin [% de Vin] -> dimensiona C_entrada
+  fsw_min: 50000           # Hz - limite inferior da frequencia de chaveamento (variavel do enxame, escala log)
+  fsw_max: 500000          # Hz - limite superior da frequencia de chaveamento
+  temp_base_C: 60.0        # temperatura da placa-base (caso quente): referencia para Tj e temperatura dos magneticos
 
 # Fatores de reducao (derating). Os valores abaixo sao tipicos de projetos
 # espaciais (ordem de grandeza da ECSS-Q-ST-30-11); confira a norma aplicavel.
 derating:
-  tensao_mosfet: 0.80      # Vds aplicado / Vds nominal
+  tensao_mosfet: 0.80      # Vds aplicado / Vds nominal (Vds aplicado ja inclui fator_sobretensao)
   corrente_mosfet: 0.75    # corrente de pico / Id nominal
-  tensao_diodo: 0.75       # Vr aplicado / Vrrm
+  tensao_diodo: 0.75       # Vr aplicado / Vrrm (vale tambem para o MOSFET usado como retificador sincrono)
   corrente_diodo: 0.75     # corrente media / If nominal
-  tensao_ceramico: 0.60
-  tensao_tantalo: 0.60
+  tensao_ceramico: 0.60    # tensao no banco / tensao nominal do MLCC (pecas abaixo disso sao descartadas)
+  tensao_tantalo: 0.60     # tensao no banco / tensao nominal do tantalo
   tj_max_C: 110.0          # limite de temperatura de juncao (tambem limitado a Tj,max - 40)
-  temp_max_magnetico_C: 110.0
+  temp_max_magnetico_C: 110.0  # temperatura maxima admitida nos nucleos/enrolamentos (indutor e acoplado)
 
 projeto:
   somente_rad_hard: false          # true = usa so semicondutores com rad_hard = 1
-  retificacao_sincrona: true      # permite MOSFET como retificador
-  fator_sobretensao: 1.3           # pico de comutacao sobre a tensao ideal de bloqueio (isolados)
-  indutancia_dispersao_pct: 2.0    # dispersao do flyback em % de Lm (dissipada no grampeador)
-  corrente_gate_A: 1.0             # corrente media do driver durante a comutacao
-  t_comutacao_min_ns: 2.0
-  tempo_morto_ns: 30.0
-  rth_cs_KW: 2.0                   # resistencia termica capsula -> placa-base
-  fator_saturacao: 0.75            # Bmax de projeto / Bsat(100 C)
-  preenchimento_indutor: 0.35      # area de cobre / area de janela do nucleo
-  preenchimento_trafo: 0.25
-  diametro_fio_mm: 0.1             # diametro do fio elementar (litz) para o efeito pelicular
-  temp_cobre_C: 100.0
-  perdas_auxiliares_W: 0.5         # controle, drivers, sensores
-  fator_volume: 2.0                # volume total / soma dos volumes dos componentes
+  retificacao_sincrona: false      # true = MOSFETs tambem entram na lista de retificadores (alem dos diodos)
+  fator_sobretensao: 1.3           # pico de comutacao sobre a tensao ideal de bloqueio (isolados) - aplicado a chave e ao retificador
+  indutancia_dispersao_pct: 2.0    # dispersao do acoplado em % de Lm; perdas 0.5*Ld*Ipico^2*f dissipadas no grampeador
+  corrente_gate_A: 1.0             # corrente media do driver durante a comutacao: t_com = Qgd / I_gate
+  t_comutacao_min_ns: 2.0          # piso para o tempo de comutacao (evita t_com irrealmente curto)
+  tempo_morto_ns: 30.0             # tempo morto por borda; gera perda Vsd*I*2*t_morto*f no retificador sincrono
+  rth_cs_KW: 2.0                   # resistencia termica capsula -> placa-base [K/W]; Tj = T_base + P*(Rth_jc + Rth_cs)
+  fator_saturacao: 0.75            # Bmax de projeto / Bsat(100 C) - margem contra saturacao dos nucleos
+  preenchimento_indutor: 0.35      # area de cobre / area de janela do nucleo (indutor L1)
+  preenchimento_trafo: 0.25        # area de cobre / area de janela (indutor acoplado / transformador, com isolacao)
+  diametro_fio_mm: 0.1             # diametro do fio elementar (litz) para o efeito pelicular (fator Rac/Rcc)
+  temp_cobre_C: 100.0              # temperatura do cobre usada na resistividade dos enrolamentos
+  perdas_auxiliares_W: 0.5         # controle, drivers, sensores (somadas as perdas em todos os pontos)
+  fator_volume: 2.0                # volume total / soma dos volumes dos componentes (espacos, PCI, conectores)
   fator_massa: 1.3                 # massa total / soma das massas (PCI, solda, fixacao)
-  placa_base:                      # placa de aluminio dimensionada pelas perdas
-    fluxo_max_W_cm2: 0.3
-    espessura_mm: 2.0
-    densidade_g_cm3: 2.7
-  ondulacao_c_acoplamento_pct: 5.0
-  criterio_capacitores: massa  # volume (padrao) | quantidade | massa: como escolher o banco
-  max_capacitores_por_banco: null   # ex.: 40 -> bancos maiores contam como indisponiveis (restricao)
+  placa_base:                      # placa de aluminio dimensionada pelas perdas no pior caso de Vin
+    fluxo_max_W_cm2: 0.3           # densidade de potencia termica admitida -> area = P_perdas / fluxo
+    espessura_mm: 2.0              # espessura da placa -> volume = area * espessura
+    densidade_g_cm3: 2.7           # densidade do aluminio -> massa da placa
+  ondulacao_c_acoplamento_pct: 5.0 # ondulacao pico a pico admitida em C1 [% de Vin] -> dimensiona o capacitor serie
+  criterio_capacitores: quantidade # volume (padrao) | quantidade | massa: como escolher o banco entre as pecas validas
+  max_capacitores_por_banco: null  # ex.: 40 -> bancos maiores contam como indisponiveis (restricao); null = sem limite
 
+# Faixas das variaveis continuas do enxame (alem de fsw e dos indices de catalogo)
 limites_variaveis:
-  ondulacao_corrente: [0.10, 1.00]    # delta_I / I medio no indutor (Vin nominal)
-  densidade_corrente: [2.0, 10.0]     # A/mm2
-  relacao_espiras: [1, 1]             # Np/Ns (isolados)
-  b_trafo_T: [0.02, 0.30]             # densidade de fluxo CA de pico no transformador
+  ondulacao_corrente: [0.10, 1.00]    # delta_I / I medio no indutor L1 (Vin nominal); Lm recebe a mesma ondulacao relativa
+  densidade_corrente: [2.0, 10.0]     # A/mm2 - densidade de corrente nos enrolamentos (define a secao do cobre)
+  relacao_espiras: [1, 1]             # Np/Ns (isolados); [1, 1] fixa n = 1 (variavel deixa de ser otimizada)
+  b_trafo_T: [0.02, 0.30]             # densidade de fluxo CA de pico no transformador (nao usada no SEPIC: sem trafo separado)
 
 otimizacao:
-  topologias: [sepic_isolado]          
-  particulas: 200
-  iteracoes: 500
-  execucoes: 5              # execucoes independentes (sementes diferentes) fundidas em uma frente
-  tamanho_arquivo: 100
-  w_inicial: 0.9
-  w_final: 0.4
-  c1: 1.5
-  c2: 1.5
-  taxa_mutacao: 0.5
-  semente: 1
+  topologias: [sepic_isolado]  # lista de topologias a otimizar ("todas" = ativas no catalogo); --topologias sobrescreve
+  particulas: 200           # tamanho do enxame
+  iteracoes: 500            # numero de iteracoes por execucao
+  execucoes: 3              # execucoes independentes (sementes diferentes) fundidas em uma frente
+  tamanho_arquivo: 100      # numero maximo de solucoes nao dominadas mantidas no arquivo (frente de Pareto)
+  w_inicial: 0.9            # inercia no inicio (exploracao); decai linearmente ate w_final
+  w_final: 0.4              # inercia no fim (refinamento)
+  c1: 1.5                   # coeficiente cognitivo: atracao pelo melhor pessoal da particula
+  c2: 1.5                   # coeficiente social: atracao pelo lider escolhido no arquivo
+  taxa_mutacao: 0.5         # probabilidade inicial de mutacao; decai com as iteracoes (minimo 0.10)
+  semente: 3                # semente aleatoria base (execucao k usa semente + k) - reprodutibilidade
