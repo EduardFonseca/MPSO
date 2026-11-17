@@ -5,3 +5,7 @@ MBRB20200CT (por perna),onsemi,Schottky Si,0,200,10,0.70,10,5,5,2.0,150,0.85,202
 35CLQ045 (por perna),Infineon HiRel,Schottky Si,1,45,17.5,0.47,8,14,5,1.4,150,1.3,300,SMD-1 (metade),infineon-35clq045-datasheet-en.pdf,hermetico; Vf a 125C (0.63V@20A; 0.75V@35A); qc = 2*1400pF*5V; volume aproximado
 16CYQ100C (por perna),Infineon HiRel,Schottky Si,1,100,8,0.53,20,4.3,5,2.0,150,2.15,440,TO-257AA (metade),infineon-16cyq100c-datasheet-en.pdf,hermetico; Vf a 125C (0.69V@8A; 0.85V@16A); qc = 2*430pF*5V; volume aproximado
 C3D10065A,Wolfspeed,Schottky SiC,0,650,10,0.85,98,33,400,1.1,175,1.9,675,TO-220-2,C3D10065A.pdf,Vf interpolado para 125C (1.5V@25C; 2.0V@175C a 10A) com vf0 assumido; massa tipica
+MBR40250,onsemi,Schottky Si,0,250,40,0.56,7.5,5,5,2.0,150,1.9,675,TO-220-2,mbr40250-d.pdf,Vf maximo a 125C (0.71V@20A; 0.86V@40A); qc = 2*500pF*5V; volume do corpo sem terminais
+MBR3045PT (por perna),onsemi,Schottky Si,0,45,15,0.36,12,5,5,1.4,175,2.15,730,SOT-93 (metade),mbr3045pt-d.pdf,Vf maximo a 125C (0.60V@20A; 0.72V@30A); Rth_jc do datasheet sem indicar se por perna; qc estimado (~500pF por perna)
+V30K45,Vishay,Schottky Si,0,45,30,0.38,5.3,32,4,2.5,150,0.10,26,FlatPAK 5x6,v30k45.pdf,Vf a 125C (0.38V@15A tip; 0.54V@30A max); Rth juncao-terminal (RthJM); qc = 2*4000pF*4V; volume 5x6x0.88 mm aproximado
+VS-60CPQ150 (por perna),Vishay,Schottky Si,0,150,30,0.57,3.3,8.2,5,0.8,175,3.0,830,TO-247AC (metade),vs-60cpq150-n3.pdf,Vf maximo a 125C (0.67V@30A; 0.77V@60A); qc = 2*820pF*5V; peca de 6 g dividida entre as pernas

@@ -17,3 +17,9 @@ T55D157M016C0015,Vishay,Tantalo polimero,150,16,1.0,15,3.87,7.3,4.3,2.8,0.35,vis
 T55V476M016C0045,Vishay,Tantalo polimero,47,16,1.0,45,2.03,7.3,4.3,1.9,0.24,vishay t55.pdf,massa estimada
 T55D107M020C0055,Vishay,Tantalo polimero,100,20,1.0,55,2.39,7.3,4.3,2.8,0.35,vishay t55.pdf,massa estimada
 T55V336M020C0040,Vishay,Tantalo polimero,33,20,1.0,40,2.16,7.3,4.3,1.9,0.24,vishay t55.pdf,massa estimada
+T54EE476M050(1)(2)(3)070,Vishay,Tantalo polimero,47,50,1.0,70,2.507,7.3,4.3,4.3,0.59,vishay-t54 (doc 40212),hi-rel COTS (DLA-20021); ESR e irms maximos a 100 kHz/25C; massa estimada (4.4 g/cm3)
+T54EE226M063(1)(2)(3)100,Vishay,Tantalo polimero,22,63,1.0,100,2.098,7.3,4.3,4.3,0.59,vishay-t54 (doc 40212),hi-rel COTS; ESR e irms maximos a 100 kHz/25C; massa estimada (4.4 g/cm3)
+T54E4906M050(1)S(2)025,Vishay,Tantalo polimero,90,50,1.0,25,4.899,8.0,8.9,8.9,2.8,vishay-t54 (doc 40212),pilha de 4 elementos; hi-rel COTS; ESR e irms maximos a 100 kHz/25C; massa estimada (4.4 g/cm3)
+T54E6287M050(1)S(2)017,Vishay,Tantalo polimero,280,50,1.0,17,5.941,8.0,8.9,13.3,4.2,vishay-t54 (doc 40212),pilha de 6 elementos; hi-rel COTS; ESR e irms maximos a 100 kHz/25C; massa estimada (4.4 g/cm3)
+T54E6137M063(1)S(2)017,Vishay,Tantalo polimero,130,63,1.0,17,5.941,8.0,8.9,13.3,4.2,vishay-t54 (doc 40212),pilha de 6 elementos; hi-rel COTS; ESR e irms maximos a 100 kHz/25C; massa estimada (4.4 g/cm3)
+T54E6137M075(1)S(2)017,Vishay,Tantalo polimero,130,75,1.0,17,5.941,8.0,8.9,13.3,4.2,vishay-t54 (doc 40212),pilha de 6 elementos; hi-rel COTS; ESR e irms maximos a 100 kHz/25C; massa estimada (4.4 g/cm3)

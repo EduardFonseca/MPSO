@@ -21,13 +21,23 @@ class Banco:
         return i_rms ** 2 * self.esr_ohm
 
 
-def selecionar_banco(capacitores, requisitos, der):
-    """Menor banco que atende todos os pontos de operacao em ``requisitos``.
+CRITERIOS = {
+    "volume": lambda b: (b.volume_mm3, b.n),       # menor volume (padrao)
+    "quantidade": lambda b: (b.n, b.volume_mm3),   # menos pecas; empate pelo volume
+    "massa": lambda b: (b.massa_g, b.n),
+}
+
+
+def selecionar_banco(capacitores, requisitos, der, criterio="volume", n_max=None):
+    """Melhor banco que atende todos os pontos de operacao em ``requisitos``.
 
     ``requisitos`` e uma lista de BancoCapacitores (um por ponto de operacao).
     Metade da ondulacao admitida e reservada a parcela capacitiva e metade a
-    queda na ESR. Devolve None se nenhuma peca tem tensao suficiente.
+    queda na ESR. ``criterio`` escolhe entre os bancos validos ("volume",
+    "quantidade" ou "massa"); ``n_max`` descarta bancos com mais pecas em
+    paralelo. Devolve None se nenhuma peca atende (tensao ou ``n_max``).
     """
+    chave = CRITERIOS[criterio]
     v_max = max(r.v for r in requisitos)
     melhor = None
     for c in capacitores:
@@ -42,7 +52,9 @@ def selecionar_banco(capacitores, requisitos, der):
                     math.ceil(2 * r.c_min / c_ef),
                     math.ceil(r.i_rms / c.irms_A),
                     math.ceil(esr * r.di / (r.dv / 2)))
-        volume = n * c.volume_mm3
-        if melhor is None or volume < melhor.volume_mm3:
-            melhor = Banco(c.part, n, n * c.massa_g, volume, esr / n)
+        if n_max is not None and n > n_max:
+            continue
+        banco = Banco(c.part, n, n * c.massa_g, n * c.volume_mm3, esr / n)
+        if melhor is None or chave(banco) < chave(melhor):
+            melhor = banco
     return melhor

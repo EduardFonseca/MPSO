@@ -1,0 +1,69 @@
+nome: sepic_isolado
+
+especificacao:
+  vin_min: 31.4            # V
+  vin_nom: 50.0            # V
+  vin_max: 58.1            # V
+  vout: 28.0               # V
+  pout: 700.0              # W (carga nominal)
+  ondulacao_vout_pct: 1.0  # ondulacao pico a pico admitida em Vout [% de Vout]
+  ondulacao_vin_pct: 1.0   # ondulacao pico a pico admitida em Vin [% de Vin]
+  fsw_min: 50000           # Hz
+  fsw_max: 500000          # Hz
+  temp_base_C: 60.0        # temperatura da placa-base (caso quente)
+
+# Fatores de reducao (derating). Os valores abaixo sao tipicos de projetos
+# espaciais (ordem de grandeza da ECSS-Q-ST-30-11); confira a norma aplicavel.
+derating:
+  tensao_mosfet: 0.80      # Vds aplicado / Vds nominal
+  corrente_mosfet: 0.75    # corrente de pico / Id nominal
+  tensao_diodo: 0.75       # Vr aplicado / Vrrm
+  corrente_diodo: 0.75     # corrente media / If nominal
+  tensao_ceramico: 0.60
+  tensao_tantalo: 0.60
+  tj_max_C: 110.0          # limite de temperatura de juncao (tambem limitado a Tj,max - 40)
+  temp_max_magnetico_C: 110.0
+
+projeto:
+  somente_rad_hard: false          # true = usa so semicondutores com rad_hard = 1
+  retificacao_sincrona: true      # permite MOSFET como retificador
+  fator_sobretensao: 1.3           # pico de comutacao sobre a tensao ideal de bloqueio (isolados)
+  indutancia_dispersao_pct: 2.0    # dispersao do flyback em % de Lm (dissipada no grampeador)
+  corrente_gate_A: 1.0             # corrente media do driver durante a comutacao
+  t_comutacao_min_ns: 2.0
+  tempo_morto_ns: 30.0
+  rth_cs_KW: 2.0                   # resistencia termica capsula -> placa-base
+  fator_saturacao: 0.75            # Bmax de projeto / Bsat(100 C)
+  preenchimento_indutor: 0.35      # area de cobre / area de janela do nucleo
+  preenchimento_trafo: 0.25
+  diametro_fio_mm: 0.1             # diametro do fio elementar (litz) para o efeito pelicular
+  temp_cobre_C: 100.0
+  perdas_auxiliares_W: 0.5         # controle, drivers, sensores
+  fator_volume: 2.0                # volume total / soma dos volumes dos componentes
+  fator_massa: 1.3                 # massa total / soma das massas (PCI, solda, fixacao)
+  placa_base:                      # placa de aluminio dimensionada pelas perdas
+    fluxo_max_W_cm2: 0.3
+    espessura_mm: 2.0
+    densidade_g_cm3: 2.7
+  ondulacao_c_acoplamento_pct: 5.0
+  criterio_capacitores: massa  # volume (padrao) | quantidade | massa: como escolher o banco
+  max_capacitores_por_banco: null   # ex.: 40 -> bancos maiores contam como indisponiveis (restricao)
+
+limites_variaveis:
+  ondulacao_corrente: [0.10, 1.00]    # delta_I / I medio no indutor (Vin nominal)
+  densidade_corrente: [2.0, 10.0]     # A/mm2
+  relacao_espiras: [1, 1]             # Np/Ns (isolados)
+  b_trafo_T: [0.02, 0.30]             # densidade de fluxo CA de pico no transformador
+
+otimizacao:
+  topologias: [sepic_isolado]          
+  particulas: 200
+  iteracoes: 500
+  execucoes: 5              # execucoes independentes (sementes diferentes) fundidas em uma frente
+  tamanho_arquivo: 100
+  w_inicial: 0.9
+  w_final: 0.4
+  c1: 1.5
+  c2: 1.5
+  taxa_mutacao: 0.5
+  semente: 1

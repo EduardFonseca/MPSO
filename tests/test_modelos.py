@@ -8,6 +8,7 @@ import yaml
 
 from conversores.topologias import TOPOLOGIAS
 from modelos import magneticos
+from modelos.capacitores import selecionar_banco
 from modelos.catalogo import Catalogo
 from problema import ProblemaConversor
 
@@ -108,10 +109,27 @@ def test_avaliacao_devolve_valores_finitos(nome, catalogo):
         pytest.skip("topologia incompativel com a especificacao")
     rng = np.random.default_rng(0)
     viaveis = 0
-    for _ in range(3000):
+    # amostra ate achar projetos viaveis: com catalogos maiores a fracao viavel
+    # do espaco cai (indices discretos), mas deve continuar existindo
+    for k in range(40000):
         f, viol = problema.avaliar(rng.uniform(problema.lim_inf, problema.lim_sup))
         assert np.all(np.isfinite(f)) and math.isfinite(viol) and viol >= 0
         if viol == 0:
             viaveis += 1
             assert f[0] > 0 and f[1] > 0 and 0 < f[2] < 50
+        if k >= 2999 and viaveis >= 3:
+            break
     assert viaveis > 0
+
+
+def test_criterio_do_banco_de_capacitores(catalogo):
+    """'quantidade' usa menos pecas que 'volume'; n_max e respeitado."""
+    from conversores.topologias import BancoCapacitores
+    der = _config("satelite_28V_50V_150W")["derating"]
+    req = [BancoCapacitores(28.0, 15.0, 500e-6, 40.0, 0.28)]
+    por_volume = selecionar_banco(catalogo.capacitores, req, der, "volume")
+    por_qtd = selecionar_banco(catalogo.capacitores, req, der, "quantidade")
+    assert por_qtd.n <= por_volume.n and por_volume.volume_mm3 <= por_qtd.volume_mm3
+    limitado = selecionar_banco(catalogo.capacitores, req, der, "volume", n_max=por_qtd.n)
+    assert limitado is not None and limitado.n <= por_qtd.n
+    assert selecionar_banco(catalogo.capacitores, req, der, n_max=0) is None

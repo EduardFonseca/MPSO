@@ -143,13 +143,15 @@ class ProblemaConversor:
                 tj["retificador"] = max(tj.get("retificador", 0.0), t)
 
         # ---- capacitores ----------------------------------------------- #
+        sel = dict(criterio=cfg.get("criterio_capacitores", "volume"),
+                   n_max=cfg.get("max_capacitores_por_banco"))
         bancos = {
-            "c_entrada": selecionar_banco(self.cat.capacitores, [q.c_entrada for q in pontos], der),
-            "c_saida": selecionar_banco(self.cat.capacitores, [q.c_saida for q in pontos], der),
+            "c_entrada": selecionar_banco(self.cat.capacitores, [q.c_entrada for q in pontos], der, **sel),
+            "c_saida": selecionar_banco(self.cat.capacitores, [q.c_saida for q in pontos], der, **sel),
         }
         if pontos[0].c_acoplamento is not None:
             bancos["c_acoplamento"] = selecionar_banco(
-                self.cat.capacitores, [q.c_acoplamento for q in pontos], der)
+                self.cat.capacitores, [q.c_acoplamento for q in pontos], der, **sel)
         for nome, banco in bancos.items():
             g[f"{nome}_disponivel"] = -1.0 if banco is not None else 1.0
 
