@@ -47,6 +47,11 @@ def otimizar_topologia(nome, config, catalogo, semente):
     duracao = time.time() - inicio
     if not resultado.viavel:
         print(f"  {nome:15s} sem projeto viavel (menor violacao = {resultado.viol.min():.3f})")
+        _, _, det = problema.detalhar(resultado.X[int(np.argmin(resultado.viol))])
+        violadas = sorted(((k, v) for k, v in det["restricoes"].items() if v > 0),
+                          key=lambda kv: kv[1], reverse=True)
+        for k, v in violadas:
+            print(f"  {'':15s}   {k:35s} {v:8.3f}")
         return problema, None
     F = resultado.F
     print(f"  {nome:15s} {len(F):3d} projetos | massa {F[:, 0].min():7.1f}-{F[:, 0].max():7.1f} g | "

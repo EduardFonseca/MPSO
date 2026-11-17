@@ -226,7 +226,7 @@ class BuckBoost(Topologia):
 class Flyback(Topologia):
     nome = "flyback"
     isolado = True
-    d_max = 0.70
+    d_max = 0.95
 
     def razao_ciclica(self, vin, vo, n):
         return n * vo / (vin + n * vo)

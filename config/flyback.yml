@@ -17,7 +17,7 @@ especificacao:
 derating:
   tensao_mosfet: 0.80      # Vds aplicado / Vds nominal (Vds aplicado ja inclui fator_sobretensao)
   corrente_mosfet: 0.75    # corrente de pico / Id nominal
-  tensao_diodo: 0.75       # Vr aplicado / Vrrm (vale tambem para o MOSFET usado como retificador sincrono)
+  tensao_diodo: 0.8       # Vr aplicado / Vrrm (vale tambem para o MOSFET usado como retificador sincrono)
   corrente_diodo: 0.75     # corrente media / If nominal
   tensao_ceramico: 0.60    # tensao no banco / tensao nominal do MLCC (pecas abaixo disso sao descartadas)
   tensao_tantalo: 0.60     # tensao no banco / tensao nominal do tantalo
@@ -53,7 +53,7 @@ projeto:
 limites_variaveis:
   ondulacao_corrente: [0.10, 1.00]    # delta_I / I medio no indutor L1 (Vin nominal); Lm recebe a mesma ondulacao relativa
   densidade_corrente: [2.0, 10.0]     # A/mm2 - densidade de corrente nos enrolamentos (define a secao do cobre)
-  relacao_espiras: [0.9, 1.1]             # Np/Ns (isolados); [1, 1] fixa n = 1 (variavel deixa de ser otimizada)
+  relacao_espiras: [1.0, 1.0]             # Np/Ns (isolados); [1, 1] fixa n = 1 (variavel deixa de ser otimizada)
   b_trafo_T: [0.02, 0.30]             # densidade de fluxo CA de pico no transformador (nao usada no SEPIC: sem trafo separado)
 
 otimizacao:
