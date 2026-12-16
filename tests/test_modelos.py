@@ -88,7 +88,7 @@ def test_indutor_nao_satura_e_atinge_a_indutancia(catalogo):
     pontos = [top.ponto(esp, v, 150e3, L, 1.0, config["projeto"]).indutor
               for v in (esp["vin_nom"], esp["vin_min"], esp["vin_max"])]
     nucleo = next(n for n in catalogo.nucleos if n.nome == "PQ32/30")
-    mat = catalogo.materiais[1]
+    mat = next(m for m in catalogo.materiais if m.nome == "3C94")
     proj = magneticos.projetar_indutor(nucleo, mat, pontos, 5.0, 60.0, config["projeto"], config["derating"])
     assert proj.b_pico <= config["projeto"]["fator_saturacao"] * mat.bsat + 1e-9
     # indutancia recalculada a partir das espiras e do entreferro
