@@ -7,29 +7,66 @@ A explicação completa (formulação, modelos, limitações) está em
 
 ## Instalação
 
-Crie o ambiente virtual na própria máquina (não copie a pasta `.venv` de outro
-computador: ela guarda caminhos absolutos e binários do sistema em que foi criada).
+Requisitos: Git e Python 3.12 ou mais novo. O setup foi testado com 3.12, 3.13,
+3.14 e 3.15.
+
+O ambiente virtual (`.venv`) é criado em cada máquina, e não vem pelo GitHub:
+a pasta guarda caminhos absolutos e binários do sistema em que foi criada.
+O script de setup cria o `.venv`, instala as versões fixadas em
+`requirements.txt` e confere se os catálogos carregam.
+
+**Linux / macOS**
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+git clone https://github.com/EduardFonseca/MPSO.git
+cd MPSO
+./setup.sh                         # ou: PYTHON=python3.13 ./setup.sh
+source .venv/bin/activate
 ```
 
-Se algum pacote não tiver versão para o seu Python, use o Python 3.13
-(ex.: `mise use python@3.13` ou `pyenv`) e recrie o `.venv`.
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/EduardFonseca/MPSO.git
+cd MPSO
+powershell -ExecutionPolicy Bypass -File setup.ps1     # ou: ... -File setup.ps1 -Python "py -3.13"
+.venv\Scripts\Activate.ps1
+```
+
+**Teste rápido** (três conversores do TCP, cerca de 10 s):
+
+```bash
+python main.py --config config/tcp.yml --particulas 40 --iteracoes 40 --execucoes 1 --saida resultados/teste
+```
+
+Notas:
+
+- O script procura, nesta ordem, Python 3.13, 3.12, 3.14, 3.15 e depois o
+  `python3` padrão. Se a máquina não tiver nenhum Python ≥ 3.12, instale um
+  com o gerenciador do sistema, [uv](https://docs.astral.sh/uv/)
+  (`uv python install 3.13`), `mise` ou `pyenv`.
+- Para recriar o ambiente do zero, apague a pasta `.venv` e rode o script de
+  novo.
+- Instalação manual, sem o script:
+  `python -m venv .venv`, ative o ambiente e rode
+  `pip install -r requirements.txt`.
 
 ## Como usar
 
 ```bash
 source .venv/bin/activate
 
-python main.py --config config/satelite_28V_12V_100W.yaml      # todas as topologias
-python main.py --config config/satelite_28V_50V_150W.yaml --topologias boost,flyback
-python main.py --config config/satelite_28V_12V_100W.yaml --particulas 100 --iteracoes 200 --execucoes 1   # teste rápido
+python main.py --config config/flyback.yml                     # um conversor
+python main.py --config config/tcp.yml --casos sepic_isolado,flyback   # alguns casos do TCP
+python main.py --config config/cuk_isolado.yml --particulas 100 --iteracoes 200 --execucoes 1   # mais rápido
 
-python -m pytest          # testes
+python -m pytest          # testes (ver nota abaixo)
 ```
+
+Nota: os testes de `tests/test_modelos.py` que avaliam as topologias leem
+`config/satelite_28V_12V_100W.yaml` e `config/satelite_28V_50V_150W.yaml`, que
+não estão no repositório. Por isso esses testes falham com `FileNotFoundError`;
+os testes do MOPSO (`tests/test_mopso.py`) rodam normalmente.
 
 TCP isolado (SEPIC, Ćuk e flyback em uma execução; detalhes em `docs/conversores_tcp.md`):
 
