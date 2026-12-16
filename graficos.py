@@ -37,6 +37,7 @@ plt.rcParams.update({
 ROTULOS = {
     "buck": "Buck", "boost": "Boost", "buck_boost": "Buck-boost", "flyback": "Flyback",
     "forward": "Forward", "push_pull": "Push-pull", "ponte_completa": "Ponte completa",
+    "sepic_isolado": "SEPIC isolado", "cuk_isolado": "Ćuk isolado",
 }
 
 

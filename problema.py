@@ -22,11 +22,22 @@ class ProblemaConversor:
         self.cfg = config["projeto"]
         self.der = config["derating"]
         e = dict(config["especificacao"])
+        e["vout_nom"] = e["vout"]
         e["dv_out"] = e["ondulacao_vout_pct"] / 100 * e["vout"]
         pct_in = e["ondulacao_vin_pct"] / 100
         e["dv_in"] = lambda vin: pct_in * vin
         self.esp = e
-        self.vins = [e["vin_nom"], e["vin_min"], e["vin_max"]]   # indice 0 = nominal
+        # pontos de operacao (Vin, Vout), indice 0 = nominal. Sem vout_min/vout_max
+        # (tensao de saida fixa) ficam so Vin nominal, minima e maxima; com a faixa
+        # (porta da bateria no Cuk) entram tambem os cantos Vin x Vout.
+        vins = [e["vin_nom"], e["vin_min"], e["vin_max"]]
+        vouts = [e["vout"]] + [e[k] for k in ("vout_min", "vout_max") if k in e]
+        self.casos = []
+        for vo in vouts:
+            for vin in vins:
+                if (vin, vo) not in self.casos:
+                    self.casos.append((vin, vo))
+        self._esp_vo = {vo: self._esp_saida(vo) for vo in vouts}
 
         lim = config["limites_variaveis"]
         # (nome, minimo, maximo); indices de catalogo vao de 0 a N (arredondados para baixo)
@@ -46,10 +57,19 @@ class ProblemaConversor:
             self.variaveis.append(("b_trafo", *lim["b_trafo_T"]))
         if self.top.tem_trafo or self.top.dois_nucleos: # ADICAO SEPIC ISOLADO
             self.variaveis.append(("i_nucleo_T", 0, len(catalogo.nucleos)))
+        if self.top.indutor_saida:                       # ADICAO CUK ISOLADO
+            self.variaveis.append(("i_nucleo_L2", 0, len(catalogo.nucleos)))
         self.nomes = [v[0] for v in self.variaveis]
         self.lim_inf = np.array([v[1] for v in self.variaveis], dtype=float)
         self.lim_sup = np.array([v[2] for v in self.variaveis], dtype=float)
         self.discretas = np.array([nome.startswith("i_") for nome in self.nomes])
+
+    def _esp_saida(self, vo):
+        """Especificacao com a tensao de saida vo (a ondulacao admitida acompanha vo)."""
+        e = dict(self.esp)
+        e["vout"] = vo
+        e["dv_out"] = e["ondulacao_vout_pct"] / 100 * vo
+        return e
 
     # ------------------------------------------------------------------ #
     def viavel(self):
@@ -75,6 +95,8 @@ class ProblemaConversor:
             d["b_trafo"] = v["b_trafo"]
         if 'i_nucleo_T' in v:
             d["nucleo_T"] = self._item(self.cat.nucleos, v["i_nucleo_T"])
+        if "i_nucleo_L2" in v:
+            d["nucleo_L2"] = self._item(self.cat.nucleos, v["i_nucleo_L2"])
         return d
 
     # ------------------------------------------------------------------ #
@@ -89,14 +111,14 @@ class ProblemaConversor:
         f, n, t_base = p["fsw"], p["n"], esp["temp_base_C"]
         g = {}   # restricoes normalizadas: violada se > 0
 
-        d_pior = max(top.razao_ciclica(vin, esp["vout"], n) for vin in self.vins)
+        d_pior = max(top.razao_ciclica(vin, vo, n) for vin, vo in self.casos)
         g["razao_ciclica"] = d_pior / top.d_max - 1
         if d_pior >= top.d_fisico:
             # ponto sem sentido fisico: nao da para calcular esforcos
             return np.array([1e6, 1e6, 100.0]), 10.0 + d_pior, {"restricoes": g}
 
         L = top.indutancia(esp, f, p["ondulacao"], n)
-        pontos = [top.ponto(esp, vin, f, L, n, cfg) for vin in self.vins]
+        pontos = [top.ponto(self._esp_vo[vo], vin, f, L, n, cfg) for vin, vo in self.casos]
         n_pt = len(pontos)
 
         # ---- magneticos ------------------------------------------------ #
@@ -104,6 +126,9 @@ class ProblemaConversor:
         if pontos[0].indutor is not None:
             mags["indutor"] = magneticos.projetar_indutor(
                 p["nucleo_L"], p["material"], [q.indutor for q in pontos], p["J"], t_base, cfg, der)
+        if pontos[0].indutor_saida is not None:
+            mags["indutor_saida"] = magneticos.projetar_indutor(
+                p["nucleo_L2"], p["material"], [q.indutor_saida for q in pontos], p["J"], t_base, cfg, der)
         if pontos[0].acoplado is not None:
             mags["acoplado"] = magneticos.projetar_acoplado(
                 # p["nucleo_L"], p["material"], [q.acoplado for q in pontos], p["J"], t_base, cfg, der)
@@ -149,9 +174,10 @@ class ProblemaConversor:
             "c_entrada": selecionar_banco(self.cat.capacitores, [q.c_entrada for q in pontos], der, **sel),
             "c_saida": selecionar_banco(self.cat.capacitores, [q.c_saida for q in pontos], der, **sel),
         }
-        if pontos[0].c_acoplamento is not None:
-            bancos["c_acoplamento"] = selecionar_banco(
-                self.cat.capacitores, [q.c_acoplamento for q in pontos], der, **sel)
+        for nome in ("c_acoplamento", "c_acoplamento_sec"):
+            if getattr(pontos[0], nome) is not None:
+                bancos[nome] = selecionar_banco(
+                    self.cat.capacitores, [getattr(q, nome) for q in pontos], der, **sel)
         for nome, banco in bancos.items():
             g[f"{nome}_disponivel"] = -1.0 if banco is not None else 1.0
 
@@ -214,7 +240,7 @@ class ProblemaConversor:
             "tj_chave_C": round(d["tj"]["chave"], 1), "tj_retificador_C": round(d["tj"]["retificador"], 1),
             "material": p["material"].nome,
         }
-        for nome in ("indutor", "acoplado", "transformador"):
+        for nome in ("indutor", "indutor_saida", "acoplado", "transformador"):
             if nome in mags:
                 m = mags[nome]
                 linha[f"{nome}_nucleo"] = m.nucleo

@@ -1,12 +1,16 @@
 """Otimizacao multiobjetivo (MOPSO) de conversores CC-CC: massa, volume e rendimento.
 
 Uso:
+    python main.py --config config/tcp.yml                  # varios casos (secao casos:)
+    python main.py --config config/tcp.yml --casos cuk_isolado
     python main.py --config config/satelite_28V_12V_100W.yaml
     python main.py --config config/satelite_28V_50V_150W.yaml --topologias boost,flyback
     python main.py --config ... --particulas 60 --iteracoes 80 --semente 3
 
 Para cada topologia compativel com a especificacao roda um MOPSO e grava em
-resultados/<nome>/ a frente de Pareto (CSV), um resumo e as figuras.
+resultados/<nome>/ a frente de Pareto (CSV), um resumo e as figuras. Um YAML com
+a secao ``casos`` roda cada caso (especificacao propria e, opcionalmente,
+derating/projeto/limites/otimizacao proprios) em resultados/<nome>/<caso>/.
 """
 import argparse
 import json
@@ -69,10 +73,35 @@ def main():
     ap.add_argument("--execucoes", type=int, help="execucoes independentes fundidas em uma frente")
     ap.add_argument("--semente", type=int)
     ap.add_argument("--saida", help="pasta de saida (padrao: resultados/<nome>)")
+    ap.add_argument("--casos", help="casos a rodar de um YAML com secao casos (padrao: todos)")
     args = ap.parse_args()
 
     config = yaml.safe_load(Path(args.config).read_text())
-    ot = config["otimizacao"]
+    saida = Path(args.saida) if args.saida else RAIZ / "resultados" / config["nome"]
+    if "casos" not in config:
+        rodar(config, args, saida)
+        return
+    casos = config["casos"]
+    nomes = args.casos.split(",") if args.casos else list(casos)
+    for caso in nomes:
+        cfg = _mesclar({k: v for k, v in config.items() if k != "casos"}, casos[caso])
+        cfg["nome"] = f"{config['nome']}/{caso}"
+        print()
+        rodar(cfg, args, saida / caso)
+
+
+def _mesclar(base, extra):
+    """Copia de base com as chaves de extra sobrepostas (recursivo em dicionarios)."""
+    out = dict(base)
+    for k, v in extra.items():
+        out[k] = _mesclar(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def rodar(config, args, saida):
+    """Roda as topologias de uma especificacao e grava os resultados em saida."""
+    ot = dict(config["otimizacao"])
+    config = dict(config, otimizacao=ot)
     for chave in ("particulas", "iteracoes", "execucoes", "semente"):
         if getattr(args, chave) is not None:
             ot[chave] = getattr(args, chave)
@@ -86,10 +115,10 @@ def main():
     else:
         nomes = list(ot["topologias"])
 
-    saida = Path(args.saida) if args.saida else RAIZ / "resultados" / config["nome"]
     saida.mkdir(parents=True, exist_ok=True)
     esp = config["especificacao"]
-    print(f"{config['nome']}: Vin {esp['vin_min']}-{esp['vin_max']} V, Vout {esp['vout']} V, Pout {esp['pout']} W")
+    faixa_vo = f" ({esp['vout_min']}-{esp['vout_max']} V)" if "vout_min" in esp else ""
+    print(f"{config['nome']}: Vin {esp['vin_min']}-{esp['vin_max']} V, Vout {esp['vout']} V{faixa_vo}, Pout {esp['pout']} W")
     print(f"MOPSO: {ot['particulas']} particulas x {ot['iteracoes']} iteracoes x "
           f"{ot.get('execucoes', 1)} execucoes, semente {ot['semente']}")
 

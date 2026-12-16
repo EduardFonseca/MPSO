@@ -31,6 +31,13 @@ python main.py --config config/satelite_28V_12V_100W.yaml --particulas 100 --ite
 python -m pytest          # testes
 ```
 
+TCP isolado (SEPIC, Ćuk e flyback em uma execução; detalhes em `docs/conversores_tcp.md`):
+
+```bash
+python main.py --config config/tcp.yml                       # resultados em resultados/tcp/<caso>/
+python main.py --config config/tcp.yml --casos cuk_isolado   # só um caso
+```
+
 Os resultados vão para `resultados/<nome>/`:
 
 | Arquivo | Conteúdo |

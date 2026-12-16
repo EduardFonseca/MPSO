@@ -93,8 +93,11 @@ class PontoOperacao:
 
     # ADICAO DO SEPIC ISOLADO
     transformador: Transformador = None
-    c_acoplamento: BancoCapacitores = None   # capacitor serie (SEPIC)
+    c_acoplamento: BancoCapacitores = None   # capacitor serie (SEPIC; C1a no Cuk)
     perdas_extra: float = 0.0
+    # ADICAO DO CUK ISOLADO
+    c_acoplamento_sec: BancoCapacitores = None   # capacitor serie do secundario (C1b, Cuk)
+    indutor_saida: Indutor = None                # indutor de saida (L2, Cuk)
 
 def _trap_rms(i_cc, di_pp, d):
     """Valor eficaz de um pulso trapezoidal de largura d (fracao do periodo)."""
@@ -107,6 +110,7 @@ class Topologia:
     tem_trafo = False        # transformador separado do indutor
     # ADICAO DO SEPIC ISOLADO
     dois_nucleos = False     # indutor e indutor acoplado em nucleos distintos (SEPIC)
+    indutor_saida = False    # segundo indutor de filtro, em nucleo proprio (Cuk)
     
     d_max = 0.90             # limite de projeto (restricao)
     d_fisico = 0.98          # acima disto as equacoes deixam de valer
@@ -412,5 +416,61 @@ class SepicIsolado(Topologia):
         )
 
 
+# ADICAO DO CUK ISOLADO
+class CukIsolado(Topologia):
+    """Cuk isolado: L1 de entrada, C1a (primario), transformador, C1b (secundario) e L2 de saida.
 
-TOPOLOGIAS = {cls.nome: cls for cls in (Buck, Boost, BuckBoost, Flyback, Forward, PushPull, PonteCompleta, SepicIsolado)}
+    O transformador nao armazena energia (fluxo CA de media nula, imposta pelos
+    capacitores serie); a indutancia de magnetizacao e suposta grande.
+    """
+    nome = "cuk_isolado"
+    isolado = True
+    tem_trafo = True
+    indutor_saida = True
+    d_max = 0.90
+
+    def razao_ciclica(self, vin, vo, n):
+        return n * vo / (vin + n * vo)
+
+    def indutancia(self, esp, f, r, n):
+        """L1 para a ondulacao r da corrente de entrada em Vin nominal."""
+        vin = esp["vin_nom"]
+        d = self.razao_ciclica(vin, esp["vout"], n)
+        return vin * d / (r * (esp["pout"] / vin) * f)
+
+    def ponto(self, esp, vin, f, L, n, cfg):
+        vo, io = esp["vout"], esp["pout"] / esp["vout"]
+        d = self.razao_ciclica(vin, vo, n)
+        # L2 com a mesma ondulacao relativa de L1 no ponto nominal: L2 = L1*Vo_nom/(n*Vin_nom)
+        l2 = L * esp.get("vout_nom", vo) / (n * esp["vin_nom"])
+        i1 = esp["pout"] / vin                # corrente media de L1 (entrada)
+        di1 = vin * d / (L * f)
+        di2 = vin * d / (n * l2 * f)          # tensao em L2 durante D*T = Vin/n
+        i_soma, di_soma = i1 + io / n, di1 + di2 / n   # chave (D*T), referida ao primario
+        i_pico = i_soma + di_soma / 2
+        i_ch = _trap_rms(i_soma, di_soma, d)
+        i_dio = n * _trap_rms(i_soma, di_soma, 1 - d)
+        # C1a (e o primario): -I_L2/n durante D*T, +I_L1 durante (1-D)*T; C1b = n * C1a
+        i_c1a = math.sqrt(d * ((io / n) ** 2 + (di2 / n) ** 2 / 12) + (1 - d) * (i1 ** 2 + di1 ** 2 / 12))
+        pct = cfg.get("ondulacao_c_acoplamento_pct", 5.0) / 100
+        dv_c1a, dv_c1b = pct * vin, pct * vo
+        return PontoOperacao(
+            d=d,
+            indutor=Indutor(L, i1, di1, f),
+            indutor_saida=Indutor(l2, io, di2, f),
+            transformador=Transformador(vin * d / f, False, f, [(1.0, i_c1a), (1 / n, n * i_c1a)]),
+            chaves=[Chaves(1, vin + n * vo, i_ch, i_soma - di_soma / 2, i_pico)],
+            retificadores=[Retificadores(1, vo + vin / n, io, i_dio)],
+            # correntes de entrada e de saida continuas
+            c_entrada=BancoCapacitores(vin, di1 / math.sqrt(12), di1 / (8 * f * esp["dv_in"](vin)),
+                                       di1, esp["dv_in"](vin)),
+            c_saida=BancoCapacitores(vo, di2 / math.sqrt(12), di2 / (8 * f * esp["dv_out"]),
+                                     di2, esp["dv_out"]),
+            c_acoplamento=BancoCapacitores(vin, i_c1a, (io / n) * d / (f * dv_c1a), i_pico, dv_c1a),
+            c_acoplamento_sec=BancoCapacitores(vo, n * i_c1a, io * d / (f * dv_c1b), n * i_pico, dv_c1b),
+            sobretensao=True,
+        )
+
+
+TOPOLOGIAS = {cls.nome: cls for cls in (Buck, Boost, BuckBoost, Flyback, Forward, PushPull, PonteCompleta,
+                                        SepicIsolado, CukIsolado)}
